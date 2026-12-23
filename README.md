@@ -57,6 +57,8 @@ Other Airbrake libraries take the same three settings. Without a library, `POST`
 
 **Custom domain.** Add it to the Errbit service, then set `ERRBIT_HOST` to it, without `https://`.
 
+**Memory.** Measured on Railway: at rest Errbit and MongoDB use about 0.25 GB each. Both also run with 0.5 GB per service: 4,272 error reports in 90 seconds, with people browsing at the same time, were all stored, half of them within 0.25 seconds. MongoDB's cache follows the memory limit of its service (96 to 256 MB): raise the limit to 1 GB as your history grows.
+
 **Backups.** Everything is in MongoDB. Turn on [volume backups](https://docs.railway.com/volumes/backups) for its volume.
 
 ## Why Deploy Errbit on Railway?
