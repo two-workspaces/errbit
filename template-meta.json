@@ -4,5 +4,6 @@
   "description": "Error tracker for your apps: groups crashes, works with Airbrake clients",
   "category": "Observability",
   "image": "https://raw.githubusercontent.com/two-workspaces/errbit/main/icon.svg",
-  "id": "9403aa63-b705-49c6-83fa-dcf0f12d508a"
+  "id": "9403aa63-b705-49c6-83fa-dcf0f12d508a",
+  "published": true
 }
