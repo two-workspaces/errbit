@@ -1,0 +1,137 @@
+{
+ "services": {
+  "371ff43d-3855-4dcc-b69f-1afce3ab3f5f": {
+   "icon": "https://raw.githubusercontent.com/two-workspaces/errbit/main/icon.svg",
+   "name": "Errbit",
+   "build": {
+    "dockerfilePath": "Dockerfile"
+   },
+   "deploy": {
+    "startCommand": null,
+    "healthcheckPath": "/up",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "repo": "https://github.com/two-workspaces/errbit",
+    "rootDirectory": null
+   },
+   "variables": {
+    "ERRBIT_ADMIN_EMAIL": {
+     "defaultValue": "admin@example.com",
+     "description": "Email of the administrator, created on the first boot. Change it to yours before deploying: you sign in with it.",
+     "isOptional": false
+    },
+    "ERRBIT_ADMIN_PASSWORD": {
+     "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "Password of the administrator (12 to 72 characters). Generated; read it here to sign in. Giving it a new value later resets the password.",
+     "isOptional": false
+    },
+    "ERRBIT_HOST": {
+     "defaultValue": "${{RAILWAY_PUBLIC_DOMAIN}}",
+     "description": "Host name people open Errbit at, without https://, used in links and emails. Set it to your custom domain when you add one.",
+     "isOptional": false
+    },
+    "SECRET_KEY_BASE": {
+     "defaultValue": "${{secret(128, \"0123456789abcdef\")}}",
+     "description": "Signs the session cookies. Generated; a new value signs everyone out.",
+     "isOptional": false
+    },
+    "MONGO_URL": {
+     "defaultValue": "mongodb://${{MongoDB.MONGO_INITDB_ROOT_USERNAME}}:${{MongoDB.MONGO_INITDB_ROOT_PASSWORD}}@${{MongoDB.RAILWAY_PRIVATE_DOMAIN}}:27017/errbit?authSource=admin",
+     "description": "MongoDB over the private network; leave as is.",
+     "isOptional": false
+    },
+    "PORT": {
+     "defaultValue": "8080",
+     "description": "Port Errbit listens on; the Railway domain points here. Leave it at 8080.",
+     "isOptional": false
+    },
+    "ERRBIT_PROBLEM_DESTROY_AFTER_DAYS": {
+     "defaultValue": "",
+     "description": "Optional: delete errors not seen for this many days, once a day, for example 90. Empty keeps everything.",
+     "isOptional": true
+    },
+    "ERRBIT_EMAIL_FROM": {
+     "defaultValue": "",
+     "description": "Optional: sender address of notification emails, for example errbit@example.com.",
+     "isOptional": true
+    },
+    "SMTP_SERVER": {
+     "defaultValue": "",
+     "description": "Optional: SMTP server for error notifications and password resets. Railway allows outbound SMTP on the Pro plan and up.",
+     "isOptional": true
+    },
+    "SMTP_PORT": {
+     "defaultValue": "",
+     "description": "Optional: SMTP port, for example 587.",
+     "isOptional": true
+    },
+    "SMTP_USERNAME": {
+     "defaultValue": "",
+     "description": "Optional: SMTP user name.",
+     "isOptional": true
+    },
+    "SMTP_PASSWORD": {
+     "defaultValue": "",
+     "description": "Optional: SMTP password.",
+     "isOptional": true
+    },
+    "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+     "defaultValue": "600",
+     "description": "The first boot waits for MongoDB and creates the indexes before Errbit opens its port; this gives it time.",
+     "isOptional": false
+    }
+   },
+   "networking": {
+    "serviceDomains": {
+     "<hasDomain>:8080": {
+      "port": 8080
+     }
+    },
+    "tcpProxies": {}
+   },
+   "volumeMounts": {}
+  },
+  "2c7d6a61-0780-4161-bf62-23eb2c930458": {
+   "icon": "https://devicons.railway.app/i/mongodb.svg",
+   "name": "MongoDB",
+   "build": {},
+   "deploy": {
+    "startCommand": "/bin/bash -c 'd=/data/db; if [ -e $d/.initializing ] && [ ! -e $d/.init-done ]; then echo \"clearing a first start that was cut short\"; rm -rf $d/data; fi; if [ ! -e $d/data/WiredTiger ]; then touch $d/.initializing; mkdir -p $d/data; echo \"\\\"\\${mongo[@]}\\\" admin --eval \\\"db.adminCommand({fsync:1}).ok||quit(1)\\\" && touch $d/.init-done\" >/docker-entrypoint-initdb.d/zz-done.sh; fi; m=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; c=$((m / 1048576 / 4)); [ $c -gt 256 ] && c=256; [ $c -lt 96 ] && c=96; exec docker-entrypoint.sh mongod --dbpath $d/data --bind_ip_all --ipv6 --wiredTigerEngineConfigString cache_size=${c}M'",
+    "healthcheckPath": null,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+   },
+   "source": {
+    "image": "mongo:8.0.40"
+   },
+   "networking": {
+    "serviceDomains": {},
+    "tcpProxies": {}
+   },
+   "variables": {
+    "MONGO_INITDB_ROOT_USERNAME": {
+     "defaultValue": "errbit",
+     "description": "MongoDB root user, created on the first boot.",
+     "isOptional": false
+    },
+    "MONGO_INITDB_ROOT_PASSWORD": {
+     "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+     "description": "MongoDB root password, set on the first boot. Changing it here later doesn't change it in MongoDB.",
+     "isOptional": false
+    },
+    "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+     "defaultValue": "60",
+     "description": "Time for MongoDB to shut down cleanly on redeploy.",
+     "isOptional": false
+    }
+   },
+   "volumeMounts": {
+    "252b0e8c-4f16-498e-bc21-347816d1ce16": {
+     "mountPath": "/data/db"
+    }
+   }
+  }
+ }
+}

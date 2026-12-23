@@ -1,0 +1,7 @@
+{
+  "name": "Errbit",
+  "short_name": "Errbit",
+  "description": "Error tracker for your apps: groups crashes, works with Airbrake clients",
+  "category": "Observability",
+  "image": "https://raw.githubusercontent.com/two-workspaces/errbit/main/icon.svg"
+}
